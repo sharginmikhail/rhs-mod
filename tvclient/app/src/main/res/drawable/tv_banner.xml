@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher banner, 320x180dp: dark plate with the studio logo in the middle. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item>
+    <shape android:shape="rectangle">
+      <solid android:color="#FF1A1A1A" />
+    </shape>
+  </item>
+  <item
+      android:width="96dp"
+      android:height="155dp"
+      android:gravity="center"
+      android:drawable="@drawable/rhs_logo" />
+</layer-list>

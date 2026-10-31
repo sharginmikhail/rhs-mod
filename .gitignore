@@ -1,0 +1,32 @@
+# Built binaries & Gradle
+.gradle/
+build/
+**/build/
+*.apk
+*.aab
+*.ap_
+
+# Secrets and local configurations
+local.properties
+keystore.properties
+*.jks
+*.keystore
+
+# IDE & OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+Captures/
+
+# Reverse engineering artifacts & tools dumps
+/apk/
+/dart_asm/
+/dart_files.txt
+/extracted/
+/jadx.log
+/java_src/
+/original/
+/shots/
+/tools/
+*.log
