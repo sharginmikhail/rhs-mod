@@ -64,6 +64,11 @@ class MainActivity : ComponentActivity() {
     if (BuildConfig.DEBUG) registerDebugVoice()
   }
 
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+  }
+
   /**
    * Debug builds take phrases over adb: `am broadcast -a com.mshar.rhstv.DEBUG_VOICE --es text "пауза"`;
    * DEBUG_REC (--ei ms 5000) records the microphone into cache/rec.wav and logs its loudness.
