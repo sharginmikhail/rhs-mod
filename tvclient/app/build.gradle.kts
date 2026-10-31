@@ -27,8 +27,8 @@ android {
     applicationId = "com.mshar.rhstv"
     minSdk = 26
     targetSdk = 36
-    versionCode = 9
-    versionName = "0.8.1"
+    versionCode = 10000
+    versionName = "1.0.0"
     // Empty turns the phrase interpreter off; the app then searches as before.
     buildConfigField("String", "GEMINI_KEY", "\"${local.getProperty("gemini_api_key", "")}\"")
   }

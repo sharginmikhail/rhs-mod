@@ -57,7 +57,7 @@ class AppUpdater(private val context: Context) {
             }
           }.getOrNull()
 
-      if (info != null && (info.versionCode > BuildConfig.VERSION_CODE || info.versionName != BuildConfig.VERSION_NAME)) {
+      if (info != null && info.versionCode > BuildConfig.VERSION_CODE) {
         Log.i(TAG, "Update available: ${info.versionName} (${info.versionCode}) vs current ${BuildConfig.VERSION_CODE}")
         return@withContext info
       }
@@ -109,6 +109,17 @@ class AppUpdater(private val context: Context) {
     context.startActivity(intent)
   }
 
+  private fun parseVersionCode(version: String): Int {
+    val clean = version.removePrefix("v").trim()
+    val parts = clean.split('.').mapNotNull { it.toIntOrNull() }
+    return when (parts.size) {
+      1 -> parts[0]
+      2 -> parts[0] * 100 + parts[1]
+      3 -> parts[0] * 10000 + parts[1] * 100 + parts[2]
+      else -> 0
+    }
+  }
+
   private fun parseUpdateInfo(sourceUrl: String, jsonStr: String): UpdateInfo? {
     val o = JSONObject(jsonStr)
     return if (sourceUrl.contains("releases")) {
@@ -127,9 +138,10 @@ class AppUpdater(private val context: Context) {
         }
       }
       if (apkUrl.isEmpty()) return null
-      val code = tag.split('.').lastOrNull()?.toIntOrNull() ?: 0
+      val code = parseVersionCode(tag)
+      if (code <= 0) return null
       UpdateInfo(
-          versionCode = if (code > 0) code else o.optInt("id"),
+          versionCode = code,
           versionName = tag,
           releaseDate = o.optString("published_at").take(10),
           changelog = body,

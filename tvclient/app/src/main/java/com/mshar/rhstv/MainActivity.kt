@@ -189,10 +189,10 @@ fun App(
   val current = stack.last()
   val context = androidx.compose.ui.platform.LocalContext.current
   val updater = remember { AppUpdater(context) }
-  var updateBanner by remember { mutableStateOf<UpdateInfo?>(null) }
+  var updateDialog by remember { mutableStateOf<UpdateInfo?>(null) }
   LaunchedEffect(Unit) {
     delay(4000)
-    runCatching { updater.checkForUpdate() }.getOrNull()?.let { updateBanner = it }
+    runCatching { updater.checkForUpdate() }.getOrNull()?.let { updateDialog = it }
   }
 
   fun open(screen: Screen) {
@@ -335,24 +335,19 @@ fun App(
       }
     }
     VoiceOverlay(voice.state, Modifier.align(Alignment.TopCenter).padding(top = SAFE_V))
-    updateBanner?.let { info ->
-      Row(
-          Modifier
-              .align(Alignment.BottomEnd)
-              .padding(end = 40.dp, bottom = SAFE_V)
-              .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-              .background(Rhs.Scrim)
-              .padding(horizontal = 14.dp, vertical = 8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        Text("Доступно обновление ${info.versionName}", fontSize = 12.sp, color = Rhs.Text)
-        PillButton("Обновить", primary = true, height = 28.dp, onClick = {
-          section(NavItem.Profile)
-          updateBanner = null
-        })
-        PillButton("Позже", height = 28.dp, onClick = { updateBanner = null })
-      }
+    updateDialog?.let { info ->
+      ConfirmDialog(
+          title = "Доступно обновление ${info.versionName}",
+          text = "Вышла новая версия приложения.\n\n" + info.changelog.take(160),
+          confirmLabel = "Обновить",
+          onConfirm = {
+            updateDialog = null
+            section(NavItem.Profile)
+          },
+          onDismiss = {
+            updateDialog = null
+          },
+      )
     }
   }
 }
