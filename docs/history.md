@@ -27,3 +27,11 @@
 - Решение (только роутер, приложение не менялось): включено правило `split-ru: own exceptions -> direct` и выполнено `$splitDirect redheadsound.studio` — создаётся DNS static FWD (`forward-to=split-ru`, `match-subdomain=yes`, `address-list=split-user-direct`) и адрес попадает в `split-user-direct`; исключение сохранено в `split-ru-user.txt` (`direct redheadsound.studio`). Откат: `$splitDel redheadsound.studio` и выключить правило.
 - Грабли: штатный механизм исключений был нерабочим — правило «own exceptions → direct» стояло выключенным, поэтому `$splitDirect` молча ничего не делал.
 - Проверено на ТВ после перезапуска: 13 запросов главной — все 200; карточка `api/videos/1681` — 200; видео (DASH `.mpd`, DRM) идёт с `p63022.nowcdn.co` = `185.253.21.18` (Россия, Cluster LLC, AS21030) напрямую, ~41 Мбит/с, лог: `c2.mtk.avc.decoder.secure`, `feature-secure-playback=1` (поэтому скриншот чёрный — защищённая поверхность). Медиахост в российском списке, отдельного исключения не требует.
+
+## 2026-12-13 — дерево документации и CI
+
+- Создано `docs/`: `README.md` (индекс), `architecture.md`, `api.md`, `build-and-debug.md`, `release.md`, `conventions.md`, `known-issues.md`, `testing.md`. Почему: на 6 083 строки Kotlin приходилось 314 строк документации, профильных файлов не было вовсе, а `AGENTS.md` и `docs/` не лежали в git — свежий клон оставался без правил для агентов.
+- `AGENTS.md`: §0 ссылается на индекс, §3 и §8 перечисляют документы, §2 отражает состояние git, дата состояния — 2026-12-13. `README.md`: строка `docs/` в структуре и раздел «Диагностика: Ошибка сервера 403» (запись выше).
+- `.gitignore`: добавлено `/*.png` — снимки экрана приставки больше не отслеживаются.
+- `.github/workflows/android.yml`: JDK 17 (temurin), SDK 36, `./gradlew test assembleDebug` на push в `main`/`master` и на pull request; APK выгружается артефактом. Локально те же команды: `BUILD SUCCESSFUL in 1m 33s`, 22 теста.
+- Коммиты: `44aa0f5` (документация), `44cdca9` (CI). `master` намеренно не трогали — обновлятор читает оттуда только `version.json`, а его правок не было.
