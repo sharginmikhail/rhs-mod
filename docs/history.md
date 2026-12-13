@@ -35,3 +35,4 @@
 - `.gitignore`: добавлено `/*.png` — снимки экрана приставки больше не отслеживаются.
 - `.github/workflows/android.yml`: JDK 17 (temurin), SDK 36, `./gradlew test assembleDebug` на push в `main`/`master` и на pull request; APK выгружается артефактом. Локально те же команды: `BUILD SUCCESSFUL in 1m 33s`, 22 теста.
 - Коммиты: `44aa0f5` (документация), `44cdca9` (CI). `master` намеренно не трогали — обновлятор читает оттуда только `version.json`, а его правок не было.
+- CI с первого раза упал на `android-actions/setup-android@v3`: в образе `ubuntu-latest` предустановленный sdkmanager новее, действие вызывает `sdkmanager tools` → `Failed to find package 'tools'` (exit 1). Коммит `1b2b29b`: действие убрано, пакеты ставятся напрямую (`platforms;android-36`, `build-tools;36.0.0`). Итог — прогон `49156523032` на `ca3daac`: все шаги success, включая `Build and test` и выгрузку APK.

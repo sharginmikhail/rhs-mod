@@ -69,6 +69,17 @@ $ADB shell am broadcast -a com.mshar.rhstv.DEBUG_QUIET --ez on true     # не �
 | `Ошибка сервера 403` на всех экранах | Заблокирован IP (DDoS-Guard), а не сборка — см. «Диагностика» в `../README.md` |
 | Главная пустая, строк нет | Смотрите `RhsApi` в логе: 401 → разлогин, таймауты → сеть, 403 → блокировка IP |
 
+## CI (GitHub Actions)
+
+`.github/workflows/android.yml` — на push в `main`/`master` и на pull request: JDK 17 (temurin), установка `platforms;android-36` и `build-tools;36.0.0`, затем `./gradlew test assembleDebug`; APK выгружается артефактом `app-debug`. Проверено: прогон `49156523032` на коммите `ca3daac` — все шаги успешны.
+
+Грабли, на которых CI уже падал:
+
+- **`android-actions/setup-android@v3` на текущем `ubuntu-latest`** падает: в образе sdkmanager новее ожидаемого, действие вызывает `sdkmanager tools` → `Failed to find package 'tools'` и завершает шаг с кодом 1. Пакеты ставятся напрямую через `sdkmanager` (он уже в PATH).
+- **`gradle.properties` с Windows-путём** `org.gradle.java.home=C:/Program Files/...` ломает сборку на Linux. В CI он переопределяется флагом `-Dorg.gradle.java.home="$JAVA_HOME"`.
+- **`concurrency: cancel-in-progress`** отменяет предыдущий прогон, если запушить дважды подряд; отменённый прогон в интерфейсе выглядит как неудача, хотя это не сборка.
+- Release-подписи в CI нет (`keystore.properties` не коммитится), поэтому собирается только debug APK.
+
 ## Эмулятор
 
 AVD `gtv34` (`system-images;android-34;google-tv;x86`) запускается, приложение ставится и рисует UI, но **интернета внутри нет** (нет default route, adbd без root, Wi-Fi-команды запрещены uid 2000). Для проверки вёрстки годится, для сети и плеера — нет. Образ `google-tv` только x86, а приложение ставится с `arm64-v8a`/`armeabi-v7a` — запуск идёт через ARM-трансляцию, медленно.
