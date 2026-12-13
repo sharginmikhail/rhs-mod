@@ -1,0 +1,49 @@
+name: Android CI
+
+# Сборка и юнит-тесты на каждый push и pull request.
+# APK собирается debug-сборкой: подписи для release в репозитории нет (keystore.properties не коммитится).
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install platform 36
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Build and test
+        working-directory: tvclient
+        # gradle.properties содержит Windows-путь к JDK; здесь он переопределяется на JAVA_HOME раннера.
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" test assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: tvclient/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
