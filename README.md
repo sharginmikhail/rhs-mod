@@ -42,7 +42,7 @@
 
 ### Требования
 - JDK 17+
-- Android SDK (API 34, compileSdk 34, minSdk 26)
+- Android SDK (compileSdk 36, targetSdk 36, minSdk 26)
 
 ### Сборка Debug APK:
 ```bash
@@ -85,10 +85,28 @@ rhs-mod/
 │   │   │   ├── Updater.kt        # GitHub AppUpdater и установка APK
 │   │   │   └── Smart.kt          # Логика ранжирования и парсинга поиска
 │   │   └── src/test/java/        # Модульные юнит-тесты (Smart, Voice, Retry, Search)
+├── AGENTS.md               # Правила и карта для ИИ-агентов (обязательное правило вести документацию); CLAUDE.md и GEMINI.md подключают его
+├── docs/                   # Документация: индекс, архитектура, API, сборка, выпуск, соглашения, известные проблемы, тесты, журнал
 ├── ANALYSIS.md             # Детальный технический анализ архитектуры RHS API
 ├── version.json            # Манифест актуальной версии для автообновлений
 └── README.md               # Документация проекта
 ```
+
+---
+
+## Диагностика: «Ошибка сервера 403»
+
+Если приложение показывает `Ошибка сервера 403: HTTP 403` на всех экранах, это не сборка и не аккаунт: сервер RHS защищён **DDoS-Guard**, и тот блокирует IP, с которого идёт запрос (обычно — выходной адрес VPN).
+
+Как проверить за минуту:
+
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' https://redheadsound.studio/api/video/main
+# 200 и {"message":"Unauthenticated"} — путь чистый (401/302 на api/* — норма без токена)
+# 403 и HTML с "DDoS-Guard ... not available" — заблокирован IP
+```
+
+Что известно про этот дом: `redheadsound.studio` = `185.178.208.131` (Россия, DDoS-Guard), видео — DASH (`.mpd`, DRM) с `p63022.nowcdn.co` = `185.253.21.18` (Россия, Cluster LLC). На домашнем роутере RHS выведен из VPN исключением `$splitDirect redheadsound.studio` (см. `docs/history.md`, запись 2026-12-13); контролем служило то, что напрямую сайт отвечает 200/401, а через финский туннель — 403.
 
 ---
 

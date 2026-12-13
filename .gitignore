@@ -30,3 +30,6 @@ Captures/
 /shots/
 /tools/
 *.log
+
+# Screenshots taken from the TV with adb screencap
+/*.png
